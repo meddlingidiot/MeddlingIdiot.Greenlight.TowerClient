@@ -56,6 +56,14 @@ public sealed class TowerConfig
     public double Opacity { get; set; } = 1.0;
 
     /// <summary>
+    /// Fade almost to nothing while the mouse is over the site, to get at the scrollbar or the
+    /// window corner it stands in front of. Off by default, as in SystemStrip and Cars: a tower
+    /// that vanishes whenever the pointer passes reads as a tower that keeps falling down.
+    /// Clicks go through it either way.
+    /// </summary>
+    public bool FadeUnderMouse { get; set; }
+
+    /// <summary>
     /// Whether anybody says anything — the screaming, mostly. Off, they still run around; they
     /// just do it without the speech bubbles.
     /// </summary>
@@ -141,6 +149,7 @@ public sealed class TowerConfig
         Size = other.Size;
         Builders = other.Builders;
         Opacity = other.Opacity;
+        FadeUnderMouse = other.FadeUnderMouse;
         Screaming = other.Screaming;
         BrickColors = other.BrickColors;
     }

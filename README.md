@@ -72,6 +72,9 @@ because it spends all day standing in front of your editor:
 - **Which end** — right or left.
 - **Room on the right** — none, a scrollbar, or a scrollbar and a tool strip.
 - **How big**, **How many builders**, **How solid**.
+- **Fades when the mouse is over it** — the site all but disappears while the pointer is on it, so
+  you can get at the scrollbar or window corner behind it. Off to begin with; clicks go through
+  either way.
 - **Let them scream** — off, they still run around; they just do it without the speech bubbles.
 - **Start with Windows** — read from the registry every time the menu opens, so it agrees with
   Task Manager's Startup tab rather than with what we last wrote there.

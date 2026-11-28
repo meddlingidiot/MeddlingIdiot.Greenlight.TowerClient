@@ -27,6 +27,7 @@ public sealed class TowerTray : IDisposable
     private readonly NativeMenuItem _running;
     private readonly NativeMenuItem _startup;
     private readonly NativeMenuItem _scream;
+    private readonly NativeMenuItem _fade;
 
     public TowerTray(TowerConfig config)
     {
@@ -46,15 +47,18 @@ public sealed class TowerTray : IDisposable
         // last wrote would then be telling them the opposite of the truth.
         _startup = Check("Start with Windows", WindowsStartup.IsEnabled, value => WindowsStartup.Set(value));
         _scream = Check("Let them scream", () => _config.Screaming, value => Change(() => _config.Screaming = value));
+        _fade = Check("Fades when the mouse is over it", () => _config.FadeUnderMouse, value => Change(() => _config.FadeUnderMouse = value));
 
         var menu = BuildMenu();
 
-        // The submenus re-tick their own items when they open. These two are top-level, and both
-        // can change behind the menu's back — Task Manager for one, a reloaded file for the other.
+        // The submenus re-tick their own items when they open. These are top-level, and all of
+        // them can change behind the menu's back — Task Manager for one, a reloaded file for the
+        // others.
         menu.Opening += (_, _) =>
         {
             _startup.IsChecked = WindowsStartup.IsEnabled();
             _scream.IsChecked = _config.Screaming;
+            _fade.IsChecked = _config.FadeUnderMouse;
         };
 
         _tray = new TrayIcon
@@ -68,6 +72,13 @@ public sealed class TowerTray : IDisposable
         // The one thing a left click can mean here. There is no main window to open, and a
         // tray icon that does nothing at all when clicked reads as a hung one.
         _tray.Clicked += (_, _) => SetRunning(!IsRunning?.Invoke() ?? true);
+
+        // Registered with the application, not just created. Up to Avalonia 12.1 a TrayIcon
+        // built in code put itself in the notification area on IsVisible alone; from 12.2 one
+        // the application does not know about never gets a real icon behind it — no error, the
+        // app runs, and the tray is simply empty, which for a click-through toy means nothing
+        // can turn it off.
+        TrayIcon.SetIcons(Avalonia.Application.Current!, [_tray]);
     }
 
     /// <summary>Whether the site is currently up.</summary>
@@ -147,6 +158,7 @@ public sealed class TowerTray : IDisposable
             Opacity("Nearly solid", 0.8),
             Opacity("Half there", 0.5),
             Opacity("Barely there", 0.3)),
+        _fade,
         _scream,
         new NativeMenuItemSeparator(),
         Item("Edit the colours…", EditConfig),

@@ -18,6 +18,7 @@ public sealed class TowerWindow : Window
     private readonly TowerCanvas _canvas;
     private readonly DispatcherTimer _frames;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly HoverFade _fade = new();
 
     private TimeSpan _lastFrame;
     private TimeSpan _lastHousekeeping;
@@ -86,13 +87,16 @@ public sealed class TowerWindow : Window
 
     private void ApplyLook()
     {
-        _canvas.Opacity = _config.Opacity;
+        ApplyOpacity();
         _canvas.Mirrored = _config.Side == SiteSide.Left;
 
         Simulation.Shouting = _config.Screaming;
         Simulation.BrickColors = _config.BrickColors;
         Simulation.SetCrew(_config.Builders);
     }
+
+    /// <summary>"How solid" from the tray, times however far the hover fade has got.</summary>
+    private void ApplyOpacity() => _canvas.Opacity = _config.Opacity * _fade.Value;
 
     /// <summary>Where the site should be right now, physical pixels.</summary>
     private PixelBounds Site()
@@ -146,6 +150,13 @@ public sealed class TowerWindow : Window
             ClickThroughNative.KeepOnTop(TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
             if (Site() != _site) LayOutSite();
         }
+
+        // Every frame rather than on a timer of its own, as in Cars: the site is already
+        // redrawing sixty times a second, and one GetCursorPos is nothing beside that. The
+        // whole site rather than the tower's outline — it is a small box standing on the
+        // taskbar, and what is behind it is a scrollbar or a window corner either way.
+        var over = DesktopNative.Cursor() is { } cursor && _site.Contains(cursor.X, cursor.Y);
+        if (_fade.Advance(_config.FadeUnderMouse, over, elapsed)) ApplyOpacity();
 
         Simulation.Advance(elapsed);
         _canvas.InvalidateVisual();

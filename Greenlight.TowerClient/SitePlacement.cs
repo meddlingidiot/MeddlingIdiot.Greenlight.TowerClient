@@ -11,6 +11,9 @@ public readonly record struct PixelBounds(int X, int Y, int Width, int Height)
     public int Right => X + Width;
 
     public int Bottom => Y + Height;
+
+    /// <summary>Whether a physical-pixel point is on it. Right and bottom edges are outside.</summary>
+    public bool Contains(int x, int y) => x >= X && x < Right && y >= Y && y < Bottom;
 }
 
 /// <summary>Which end of the taskbar the site is on.</summary>
@@ -142,6 +145,21 @@ internal static class DesktopNative
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X, Y;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out NativePoint point);
+
+    /// <summary>
+    /// Where the mouse is, in physical pixels, or null on a secure desktop, where nobody may ask.
+    /// Asked for rather than listened to: a click-through window never gets pointer events.
+    /// </summary>
+    public static (int X, int Y)? Cursor() => GetCursorPos(out var p) ? (p.X, p.Y) : null;
 
     /// <summary>The primary monitor's work area: everything but the taskbar.</summary>
     public static PixelBounds WorkArea()
